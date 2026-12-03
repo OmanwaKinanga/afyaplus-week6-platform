@@ -1,0 +1,7 @@
+[
+  {"id": 1, "name": "AfyaPlus Westlands", "area": "Westlands", "phone": "0700 111 222", "services": ["general", "maternity", "dental"], "open_hours": "08:00-20:00"},
+  {"id": 2, "name": "AfyaPlus Kilimani", "area": "Kilimani", "phone": "0700 333 444", "services": ["general", "lab", "pharmacy"], "open_hours": "08:00-20:00"},
+  {"id": 3, "name": "AfyaPlus Parklands", "area": "Parklands", "phone": "0700 555 666", "services": ["general", "pediatrics", "immunisation"], "open_hours": "09:00-18:00"},
+  {"id": 4, "name": "AfyaPlus CBD", "area": "CBD", "phone": "0700 777 888", "services": ["general", "xray", "physiotherapy"], "open_hours": "07:00-21:00"},
+  {"id": 5, "name": "AfyaPlus Karen", "area": "Karen", "phone": "0700 999 000", "services": ["general", "maternity", "dental", "lab"], "open_hours": "08:00-19:00"}
+]
