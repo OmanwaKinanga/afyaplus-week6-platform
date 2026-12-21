@@ -1,6 +1,14 @@
+.env
+.env.*
+!.env.example
 venv/
 __pycache__/
 *.pyc
-.env
 .git/
-node_modules/
+.pytest_cache/
+logs/
+tests/
+docs/
+k8s/
+scripts/
+*.md

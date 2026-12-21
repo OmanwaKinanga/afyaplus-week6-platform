@@ -1,7 +1,10 @@
 [
-  {"id": 1, "name": "AfyaPlus Westlands", "area": "Westlands", "phone": "0700 111 222", "services": ["general", "maternity", "dental"], "open_hours": "08:00-20:00"},
-  {"id": 2, "name": "AfyaPlus Kilimani", "area": "Kilimani", "phone": "0700 333 444", "services": ["general", "lab", "pharmacy"], "open_hours": "08:00-20:00"},
-  {"id": 3, "name": "AfyaPlus Parklands", "area": "Parklands", "phone": "0700 555 666", "services": ["general", "pediatrics", "immunisation"], "open_hours": "09:00-18:00"},
-  {"id": 4, "name": "AfyaPlus CBD", "area": "CBD", "phone": "0700 777 888", "services": ["general", "xray", "physiotherapy"], "open_hours": "07:00-21:00"},
-  {"id": 5, "name": "AfyaPlus Karen", "area": "Karen", "phone": "0700 999 000", "services": ["general", "maternity", "dental", "lab"], "open_hours": "08:00-19:00"}
+  {"id": 1, "name": "AfyaPlus Westlands", "area": "Westlands", "county": "Nairobi", "phone": "0700 111 222", "services": ["general", "maternity", "dental"], "open_hours": "Mon-Fri 08:00-17:00, Sat 08:00-13:00", "accepts_sha": true, "wheelchair_access": true},
+  {"id": 2, "name": "AfyaPlus Kilimani", "area": "Kilimani", "county": "Nairobi", "phone": "0700 333 444", "services": ["general", "lab", "pharmacy"], "open_hours": "Mon-Fri 08:00-17:00, Sat 08:00-13:00", "accepts_sha": true, "wheelchair_access": false},
+  {"id": 3, "name": "AfyaPlus Parklands", "area": "Parklands", "county": "Nairobi", "phone": "0700 555 666", "services": ["general", "pediatrics", "immunisation"], "open_hours": "Mon-Fri 08:00-17:00", "accepts_sha": true, "wheelchair_access": true},
+  {"id": 4, "name": "AfyaPlus CBD", "area": "CBD", "county": "Nairobi", "phone": "0700 777 888", "services": ["general", "xray", "physiotherapy"], "open_hours": "Mon-Sat 07:00-19:00", "accepts_sha": false, "wheelchair_access": true},
+  {"id": 5, "name": "AfyaPlus Karen", "area": "Karen", "county": "Nairobi", "phone": "0700 999 000", "services": ["general", "maternity", "dental", "lab"], "open_hours": "Mon-Fri 08:00-17:00, Sat 08:00-13:00", "accepts_sha": true, "wheelchair_access": true},
+  {"id": 6, "name": "AfyaPlus Thika", "area": "Thika", "county": "Kiambu", "phone": "0700 121 314", "services": ["general", "immunisation", "lab", "maternity"], "open_hours": "Mon-Fri 08:00-17:00, Sat 08:00-13:00", "accepts_sha": true, "wheelchair_access": false},
+  {"id": 7, "name": "AfyaPlus Nakuru Town", "area": "Nakuru Town", "county": "Nakuru", "phone": "0700 151 617", "services": ["general", "pharmacy", "xray", "pediatrics"], "open_hours": "Mon-Sat 08:00-18:00", "accepts_sha": true, "wheelchair_access": true},
+  {"id": 8, "name": "AfyaPlus Nyali", "area": "Nyali", "county": "Mombasa", "phone": "0700 181 920", "services": ["general", "dental", "physiotherapy", "pharmacy"], "open_hours": "Mon-Fri 08:00-17:00", "accepts_sha": false, "wheelchair_access": true}
 ]

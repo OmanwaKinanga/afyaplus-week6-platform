@@ -1,0 +1,17 @@
+{"time": "2026-12-21T08:11:04.986+00:00", "service": "api", "request_id": "c032e6d9de1a", "event": "request", "method": "GET", "path": "/health", "status": 200, "ms": 3}
+{"time": "2026-12-21T08:11:04.994+00:00", "service": "api", "request_id": "dbd9c41c5d86", "event": "request", "method": "POST", "path": "/token", "status": 401, "ms": 1}
+{"time": "2026-12-21T08:11:05.009+00:00", "service": "api", "request_id": "cb03489ead01", "event": "request", "method": "POST", "path": "/token", "status": 200, "ms": 4}
+{"time": "2026-12-21T08:11:05.022+00:00", "service": "api", "request_id": "5afcb9d8cb4e", "event": "request", "method": "POST", "path": "/token", "status": 200, "ms": 1}
+{"time": "2026-12-21T08:11:05.041+00:00", "service": "api", "request_id": "fa0fda807ac7", "event": "request", "method": "POST", "path": "/triage", "status": 401, "ms": 1}
+{"time": "2026-12-21T08:11:05.050+00:00", "service": "api", "request_id": "ebd2e6a8b2d6", "event": "request", "method": "POST", "path": "/triage", "status": 403, "ms": 1}
+{"time": "2026-12-21T08:11:05.057+00:00", "service": "api", "request_id": "e7f4e724fcb3", "event": "request", "method": "POST", "path": "/triage", "status": 422, "ms": 1}
+{"time": "2026-12-21T08:11:05.064+00:00", "service": "api", "request_id": "8e3a9f3ef161", "event": "triage", "user": "nurse.wanjiru", "priority": "EMERGENCY", "model": "stub-keywords"}
+{"time": "2026-12-21T08:11:05.064+00:00", "service": "api", "request_id": "8e3a9f3ef161", "event": "request", "method": "POST", "path": "/triage", "status": 200, "ms": 1}
+{"time": "2026-12-21T08:11:05.697+00:00", "service": "api", "request_id": "5eae4f7cd38a", "event": "agent_start", "user": "reception.amina", "question": "Which clinic in Nairobi offers dental care and does it accept SHA?"}
+{"time": "2026-12-21T08:11:08.156+00:00", "service": "api", "request_id": "5eae4f7cd38a", "event": "agent_end", "tools_used": ["find_clinics", "get_clinic"], "model": "stub-rules"}
+{"time": "2026-12-21T08:11:08.157+00:00", "service": "api", "request_id": "5eae4f7cd38a", "event": "request", "method": "POST", "path": "/agent", "status": 200, "ms": 3087}
+{"time": "2026-12-21T08:11:08.166+00:00", "service": "api", "request_id": "659f67af9570", "event": "agent_start", "user": "reception.amina", "question": "How much does a dental filling cost at Westlands?"}
+{"time": "2026-12-21T08:11:08.987+00:00", "service": "api", "request_id": "659f67af9570", "event": "agent_end", "tools_used": [], "model": "stub-rules"}
+{"time": "2026-12-21T08:11:08.988+00:00", "service": "api", "request_id": "659f67af9570", "event": "request", "method": "POST", "path": "/agent", "status": 200, "ms": 823}
+{"time": "2026-12-21T08:11:07.293+00:00", "service": "mcp", "request_id": "5eae4f7cd38a", "tool": "find_clinics", "args": {"service": "dental", "area": "nairobi"}, "ok": true, "results": 2, "ms": 0}
+{"time": "2026-12-21T08:11:08.101+00:00", "service": "mcp", "request_id": "5eae4f7cd38a", "tool": "get_clinic", "args": {"clinic_id": 1}, "ok": true, "results": 1, "ms": 0}

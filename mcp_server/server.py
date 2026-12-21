@@ -1,62 +1,48 @@
-"""MCP server exposing AfyaPlus clinic data.
+"""AfyaPlus MCP server: 2 tools and 1 resource over clinics.json.
 
-Tools:
-  - find_clinic(area, service)  -> matching clinics
-  - get_clinic(id)               -> one clinic's details
-Resource:
-  - clinics://all                -> full clinic list
-
-Run: python server.py   (stdio transport, for Claude Desktop / MCP clients)
+Run with the MCP Inspector:  npx @modelcontextprotocol/inspector python -m mcp_server.server
+The agent starts it itself over stdio.
 """
-import json
-from pathlib import Path
-
 from mcp.server.fastmcp import FastMCP
 
-BASE = Path(__file__).parent
-CLINICS_FILE = BASE.parent / "clinics.json"
+from mcp_server import clinic_tools
 
 mcp = FastMCP("afyaplus-clinics")
 
 
-def load_clinics():
-    return json.loads(CLINICS_FILE.read_text())
-
-
 @mcp.tool()
-def find_clinic(area: str = "", service: str = "") -> str:
-    """Find AfyaPlus clinics matching an area and/or service.
+def find_clinics(service: str, area: str = "") -> dict:
+    """Find AfyaPlus clinics that offer a service, optionally in one area.
 
     Args:
-        area: suburb name, e.g. "Westlands" (optional)
-        service: service needed, e.g. "dental" (optional)
+        service: one of general, maternity, dental, lab, pharmacy, pediatrics,
+            immunisation, xray, physiotherapy (lower case).
+        area: optional town, suburb or county, e.g. "Westlands", "Nakuru", "Mombasa".
+            Leave empty to search every clinic.
+
+    Returns a list of matching clinics (id, name, area, county) or an error with a hint.
+    Use get_clinic with an id to get phone, opening hours, SHA and wheelchair details.
     """
-    clinics = load_clinics()
-    results = []
-    for c in clinics:
-        if area and area.lower() not in c["area"].lower() and area.lower() not in c["name"].lower():
-            continue
-        if service and service.lower() not in [s.lower() for s in c["services"]]:
-            continue
-        results.append(c)
-    if not results:
-        return "No clinics matched. Try a different area or service."
-    return json.dumps(results, indent=2)
+    return clinic_tools.find_clinics(service, area)
 
 
 @mcp.tool()
-def get_clinic(clinic_id: int) -> str:
-    """Get full details for one clinic by its id."""
-    for c in load_clinics():
-        if c["id"] == clinic_id:
-            return json.dumps(c, indent=2)
-    return f"No clinic with id {clinic_id}."
+def get_clinic(clinic_id: int) -> dict:
+    """Get full details for one AfyaPlus clinic.
+
+    Args:
+        clinic_id: the whole-number id returned by find_clinics.
+
+    Returns name, area, county, phone, services, open_hours, accepts_sha (SHA cover accepted)
+    and wheelchair_access, or an error with a hint if the id does not exist.
+    """
+    return clinic_tools.get_clinic(clinic_id)
 
 
-@mcp.resource("clinics://all")
-def all_clinics() -> str:
-    """Full list of AfyaPlus clinics."""
-    return CLINICS_FILE.read_text()
+@mcp.resource("clinics://directory")
+def clinic_directory() -> str:
+    """The full AfyaPlus clinic directory as JSON (all clinics and every field)."""
+    return clinic_tools.clinic_directory()
 
 
 if __name__ == "__main__":

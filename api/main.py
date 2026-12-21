@@ -1,84 +1,72 @@
-"""AfyaPlus platform API.
+"""AfyaPlus Platform API (Week 6 capstone).
 
-Endpoints:
-  POST /token   - issue a JWT for a demo user
-  GET  /health  - liveness check
-  POST /triage  - authenticated; runs the LangChain triage agent
+Routes
+  GET  /health        open, for probes
+  POST /token         log in, get a JWT
+  POST /triage        nurse, doctor, admin   (receptionist gets 403)
+  POST /agent         any logged-in staff     (clinic questions answered with MCP tools)
+  GET  /admin/stats   admin only
 
-Run: uvicorn main:app --reload
+Run: uvicorn api.main:app --reload
 """
-import os
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
+import time
+import uuid
 
-from dotenv import load_dotenv
-from fastapi import Depends, FastAPI, HTTPException, status
-from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from jose import JWTError, jwt
-from pydantic import BaseModel
+from fastapi import Depends, FastAPI, Request
 
-load_dotenv()
+from api.auth import current_user, login, require_roles
+from api.logs import log_event
+from api.models import (AgentRequest, AgentResponse, HealthResponse, StatsResponse,
+                        TokenRequest, TokenResponse, TriageRequest, TriageResponse)
+from api.triage import run_triage
+from api.version import SERVICE_NAME, VERSION
 
-SECRET = os.getenv("JWT_SECRET", "dev-secret-change-me")
-ALGO = "HS256"
-TOKEN_TTL = timedelta(hours=2)
-
-app = FastAPI(title="AfyaPlus Platform API")
-bearer = HTTPBearer(auto_error=False)
+app = FastAPI(title="AfyaPlus Platform API", version=VERSION)
+counters = {"triage": 0, "agent": 0}
 
 
-class TokenRequest(BaseModel):
-    username: str
-    password: str
+@app.middleware("http")
+async def request_logger(request: Request, call_next):
+    request_id = request.headers.get("X-Request-ID") or uuid.uuid4().hex[:12]
+    request.state.request_id = request_id
+    start = time.time()
+    response = await call_next(request)
+    response.headers["X-Request-ID"] = request_id
+    log_event(request_id=request_id, event="request", method=request.method, path=request.url.path,
+              status=response.status_code, ms=round((time.time() - start) * 1000))
+    return response
 
 
-class TriageRequest(BaseModel):
-    message: str
-    session_id: str = "default"
-
-
-# demo users - replace with a real user store in production
-USERS = {
-    "nurse": "afya2024",
-    "doctor": "afya2024",
-    "admin": "afya2024",
-}
-
-
-def create_token(username: str) -> str:
-    payload = {
-        "sub": username,
-        "iat": datetime.now(timezone.utc),
-        "exp": datetime.now(timezone.utc) + TOKEN_TTL,
-    }
-    return jwt.encode(payload, SECRET, algorithm=ALGO)
-
-
-def verify_token(creds: HTTPAuthorizationCredentials = Depends(bearer)) -> str:
-    if creds is None:
-        raise HTTPException(status_code=401, detail="missing bearer token")
-    try:
-        payload = jwt.decode(creds.credentials, SECRET, algorithms=[ALGO])
-        return payload["sub"]
-    except JWTError:
-        raise HTTPException(status_code=401, detail="invalid or expired token")
-
-
-@app.post("/token")
-def token(req: TokenRequest):
-    if USERS.get(req.username) != req.password:
-        raise HTTPException(status_code=401, detail="bad credentials")
-    return {"access_token": create_token(req.username), "token_type": "bearer"}
-
-
-@app.get("/health")
+@app.get("/health", response_model=HealthResponse)
 def health():
-    return {"status": "ok", "service": "afyaplus-platform"}
+    return {"service": SERVICE_NAME, "version": VERSION, "status": "ok"}
 
 
-@app.post("/triage")
-def triage(req: TriageRequest, user: str = Depends(verify_token)):
-    """Run the LangChain triage agent on a patient message."""
-    from agent.triage_agent import run_triage
-    result = run_triage(req.message, req.session_id)
-    return {"user": user, "session_id": req.session_id, "result": result}
+@app.post("/token", response_model=TokenResponse)
+def token(body: TokenRequest):
+    return login(body.username, body.password)
+
+
+@app.post("/triage", response_model=TriageResponse)
+def triage(body: TriageRequest, request: Request, user: dict = Depends(require_roles("nurse", "doctor", "admin"))):
+    counters["triage"] += 1
+    result = run_triage(body.message, body.patient_age, body.language)
+    log_event(request_id=request.state.request_id, event="triage", user=user["username"],
+              priority=result["priority"], model=result["model"])
+    return {**result, "request_id": request.state.request_id}
+
+
+@app.post("/agent", response_model=AgentResponse)
+def agent(body: AgentRequest, request: Request, user: dict = Depends(current_user)):
+    from agent.clinic_agent import ask_agent
+    counters["agent"] += 1
+    rid = request.state.request_id
+    log_event(request_id=rid, event="agent_start", user=user["username"], question=body.question)
+    result = ask_agent(body.question, request_id=rid)
+    log_event(request_id=rid, event="agent_end", tools_used=result["tools_used"], model=result["model"])
+    return {**result, "request_id": rid}
+
+
+@app.get("/admin/stats", response_model=StatsResponse)
+def stats(user: dict = Depends(require_roles("admin"))):
+    return {"triage_calls": counters["triage"], "agent_calls": counters["agent"], "version": VERSION}

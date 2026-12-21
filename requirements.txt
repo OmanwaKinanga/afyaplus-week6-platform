@@ -1,0 +1,11 @@
+fastapi==0.162.5
+uvicorn==0.54.0
+python-jose[cryptography]==3.5.0
+pydantic==2.14.4
+python-dotenv==1.2.4
+openai
+mcp==1.30.0
+langchain==1.4.10
+langchain-openai==1.7.4
+langchain-mcp-adapters==0.3.2
+langgraph==1.2.25
