@@ -11,7 +11,20 @@ To practise the workflow in CONTRIBUTING.md I made two branches that both change
 
 ## What git showed
 ```
-PASTE_GIT_OUTPUT_HERE
+$ git merge docs/disclaimer-swahili
+Auto-merging api/triage.py
+CONFLICT (content): Merge conflict in api/triage.py
+Automatic merge failed; fix conflicts and then commit the result.
+
+$ git status
+UU api/triage.py        (both modified)
+
+api/triage.py:
+<<<<<<< HEAD
+DISCLAIMER = "AfyaPlus gives guidance only, not medical advice."
+=======
+DISCLAIMER = "AfyaPlus gives non-diagnostic guidance only; a qualified health provider makes all clinical decisions. AfyaPlus hutoa mwongozo tu; mtoa huduma wa afya aliye hitimishu ndiye hufanya maamuzi ya kliniki."
+>>>>>>> docs/disclaimer-swahili
 ```
 
 ## How I resolved it
@@ -21,5 +34,13 @@ ran `pytest -q` (all passed), `git add api/triage.py` and `git commit`.
 
 ## Log after the merge
 ```
-PASTE_GIT_LOG_HERE
+$ git log --oneline --graph
+*   88ab871 Merge branch 'docs/disclaimer-swahili': keep full disclaimer, add Kiswahili
+|\
+| * 938326c Add Kiswahili line to triage disclaimer
+* | 8a0f102 Shorten triage disclaimer
+|/
+* 0e7d241 Week 6 platform: FastAPI + JWT + MCP + LangChain agent
+* d7bfeda Add env template
+* ccd9529 Initial commit: afyaplus-platform
 ```

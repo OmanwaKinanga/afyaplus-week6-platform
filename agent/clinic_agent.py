@@ -75,10 +75,16 @@ async def stub_agent(question: str, tools: dict) -> dict:
 
 
 async def llm_agent(question: str, tool_list: list) -> dict:
+    import httpx
     from langchain.agents import create_agent
     from langchain_openai import ChatOpenAI
 
-    model = ChatOpenAI(model="gpt-4o-mini", temperature=0)
+    # langchain_openai shares one cached async httpx client across ChatOpenAI
+    # instances. ask_agent() runs a fresh event loop per call, so the cached
+    # client dies with the first loop ("Event loop is closed" on the 2nd call).
+    # A per-call client keeps every asyncio.run self-contained.
+    model = ChatOpenAI(model="gpt-4o-mini", temperature=0,
+                       http_async_client=httpx.AsyncClient())
     agent = create_agent(model, tool_list, system_prompt=SYSTEM_PROMPT)
     out = await agent.ainvoke({"messages": [{"role": "user", "content": question}]},
                               config={"recursion_limit": 8})
