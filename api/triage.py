@@ -6,7 +6,8 @@ it falls back to a simple keyword stub so the API contract still works.
 import json
 import os
 
-DISCLAIMER = "AfyaPlus gives guidance only, not medical advice."
+DISCLAIMER = ("AfyaPlus gives non-diagnostic guidance only; a qualified health provider makes all clinical decisions. "
+         "AfyaPlus hutoa mwongozo tu; mtoa huduma wa afya aliye hitimishu ndiye hufanya maamuzi ya kliniki.")
 
 SYSTEM_PROMPT = """You are the AfyaPlus triage assistant for clinics in Kenya.
 Classify the caller's message as EMERGENCY, URGENT or ROUTINE.
